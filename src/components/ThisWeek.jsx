@@ -4,6 +4,8 @@ import { planOf, onTrial } from '../state/reducer.js'
 import { weekCompare, changeWords, kidsThisWeek, boostWords, weekShareText } from '../lib/thisWeek.js'
 import { formatXp } from '../lib/xp.js'
 import { Button } from './ui.jsx'
+// Each figure counts up once as the card comes into view (0.34.0).
+import CountIn from '../gfx/CountIn.jsx'
 
 /*
  * "This week" (0.30.0): chores done, the XP they paid and the best run of
@@ -63,7 +65,7 @@ export default function ThisWeek() {
           const change = changeWords(r.value, r.before)
           return (
             <div key={r.key} className="week-cell" data-week={r.key}>
-              <div className="font-display font-extrabold text-xl leading-none">{r.show(r.value)}</div>
+              <div className="font-display font-extrabold text-xl leading-none"><CountIn id={`week-${r.key}`} value={r.value} format={r.show} /></div>
               <div className="text-[11px] uppercase tracking-wider text-muted mt-1">{r.label}</div>
               <div className={`week-change week-${change.dir}`}>{change.words}</div>
             </div>

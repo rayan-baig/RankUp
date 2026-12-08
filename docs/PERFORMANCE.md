@@ -87,6 +87,21 @@ screens, and never part of the first file (`tests/fixes27.mjs`). Built
 without `.env.local`, as CI builds it, the first file went from 82,391 to
 about 81,100 bytes compressed (the budget in `tests/bundle.mjs` is 82,422).
 
+**0.34.0.** The 3D (the front door's coin and badge, the reward moments) is
+three.js in a file of its own (`assets/rankScene-…`, about 147 KB
+compressed), never in the first file and never named by the page. The front
+door shows a still picture of it first (`public/gx/`, 12 to 73 KB), and the
+3D is fetched only after the page's load event, near the screen, and only
+where it runs: not with motion turned down, not when saving data, not under
+4 GB of memory, not without WebGL 2 and not where WebGL is drawn in software
+(`src/gfx/gate.js`). In the app it is fetched while the phone is idle on a
+child's Home and on Review, so a reward moment does not wait for it. It
+draws at most 2× (1.5× on a phone) and stops off screen or in a hidden tab.
+The first file grew by under 100 bytes, to about 81,770 compressed (`tests/gxbuilt.mjs`
+allows 1 KB, and holds the 3D's file to 200 KB compressed). In headless
+Chromium (software WebGL, so slower than any phone with a graphics chip),
+the 3D alone ran at 56 to 57 frames a second at 1× and 1.5×.
+
 ### Measure it again
 
 The script used is not part of the app (it needs a stand-in for Google's

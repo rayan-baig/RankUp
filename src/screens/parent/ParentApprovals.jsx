@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useApp, pendingSubmissions } from '../../state/AppContext.jsx'
 import { submissionReward, liveStreak } from '../../lib/xp.js'
 import { relativeTime, formatDuration } from '../../lib/dates.js'
@@ -10,6 +10,8 @@ import { Screen, Card, Button, SectionTitle, EmptyState, Banner, Chip, TextInput
 import { STICKERS, STICKER_MAP } from '../../data/stickers.js'
 import { ThemeRequests } from '../../components/KidThemesParent.jsx'
 import EmptyNext from '../../components/EmptyNext.jsx'
+// Accepting may bring a level-up: its 3D is fetched ahead while idle (0.34.0).
+import { warmScene } from '../../gfx/gate.js'
 
 /**
  * The approval queue.
@@ -20,6 +22,7 @@ import EmptyNext from '../../components/EmptyNext.jsx'
  */
 export default function ParentApprovals() {
   const { state, dispatch } = useApp()
+  useEffect(() => warmScene(Boolean(state.settings?.reduceMotion)), [])
   const pending = pendingSubmissions(state)
   const themeAsks = (state.kidThemes || []).filter((t) => t.useAsk || (t.sendAsk && !t.sentAt)).length
   const [rejecting, setRejecting] = useState(null)

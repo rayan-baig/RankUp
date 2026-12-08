@@ -1,0 +1,64 @@
+/*
+ * The parent dashboard's polish (0.34.0): its numbers count up once
+ * (CountIn.jsx), its bars fill in once, and its cards have a little more
+ * depth and answer the mouse. Stylesheet and SVG only, nothing in 3D: this
+ * is a working screen. Under reduce motion nothing here moves (the global
+ * rule in index.css stops the animations; CountIn does not count).
+ */
+
+/* What counts is drawn over the real number, which is see-through meanwhile. */
+.gx-count { position: relative; display: inline-block; font-variant-numeric: tabular-nums; }
+.gx-count[data-counting] { -webkit-text-fill-color: transparent; }
+.gx-count[data-counting]::after {
+  content: attr(data-n);
+  position: absolute;
+  left: 0;
+  top: 0;
+  -webkit-text-fill-color: currentColor;
+}
+
+/* The bars fill from the left, once, the first time the dashboard opens. */
+.gx-dash-in .fx-bar > div {
+  transform-origin: left center;
+  animation: gx-bar-in 1000ms 120ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes gx-bar-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* The tiles and the week's figures settle in one after another. */
+.gx-dash-in .gx-tiles > *, .gx-dash-in [data-testid='this-week'] .week-cell {
+  animation: gx-rise 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gx-dash-in .gx-tiles > :nth-child(2), .gx-dash-in [data-testid='this-week'] .week-cell:nth-child(2) { animation-delay: 70ms; }
+.gx-dash-in .gx-tiles > :nth-child(3), .gx-dash-in [data-testid='this-week'] .week-cell:nth-child(3) { animation-delay: 140ms; }
+@keyframes gx-rise { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Depth: the card's own glow, a deeper two-step shadow under it, and a
+   brighter light along its top edge. */
+.gx-dash .card {
+  box-shadow:
+    0 0 26px -10px color-mix(in srgb, var(--accent) 80%, transparent),
+    0 2px 6px -2px rgb(0 0 0 / 0.45),
+    0 22px 44px -24px rgb(0 0 0 / 0.85),
+    inset 0 1px 0 color-mix(in srgb, #fff 13%, transparent);
+  transition: box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gx-tiles > *, .gx-dash .week-cell {
+  transition: transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* With a mouse: cards brighten at the edge, tiles lift a touch. Only tiles
+   move (never a card, which may hold a pop-up that must stay put). */
+@media (hover: hover) and (pointer: fine) {
+  .gx-dash .card:hover {
+    border-color: color-mix(in srgb, var(--accent) 62%, var(--line));
+    box-shadow:
+      0 0 34px -10px color-mix(in srgb, var(--accent) 90%, transparent),
+      0 2px 6px -2px rgb(0 0 0 / 0.45),
+      0 26px 50px -24px rgb(0 0 0 / 0.9),
+      inset 0 1px 0 color-mix(in srgb, #fff 16%, transparent);
+  }
+  .gx-tiles > *:hover, .gx-dash .week-cell:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -18px rgb(0 0 0 / 0.8), 0 0 26px -14px var(--accent);
+  }
+}

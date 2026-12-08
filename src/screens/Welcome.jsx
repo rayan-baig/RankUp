@@ -5,6 +5,8 @@ import { Words } from '../components/Motion.jsx'
 import { TIERS, TRIAL_DAYS } from '../state/initialState.js'
 import { OPERATOR } from '../data/legalText.js'
 import { lazyLoad } from '../lib/lazy.js'
+// The coin, the badge and the chore card (0.34.0): a still picture first, the 3D after.
+import HeroStage from '../gfx/HeroStage.jsx'
 // On a computer the door is two columns, the demo beside the ways in.
 import '../styles/desk.css'
 
@@ -21,16 +23,21 @@ const BEAT_LINES = [
    sits just under the fold, and the page scrolls to it. */
 const DoorStrip = lazyLoad(() => import('../components/DoorStrip.jsx'))
 const STRIP_QUERY = '(min-width: 960px) and (min-height: 700px)'
-function useStrip() {
+/* Under the door on a computer (0.34.0): the real app, the dashboard and a
+   child's quests, in device frames. Fetched after the page has loaded, never
+   on a phone, whose door fits one screen. */
+const ProductShots = lazyLoad(() => import('../gfx/ProductShots.jsx'))
+const SHOTS_QUERY = '(min-width: 960px)'
+function useStrip(query = STRIP_QUERY) {
   const [on, setOn] = useState(false)
   useEffect(() => {
-    const mq = window.matchMedia?.(STRIP_QUERY)
+    const mq = window.matchMedia?.(query)
     if (!mq) return undefined
     const check = () => setOn(mq.matches)
     const t = setTimeout(check, 0)
     mq.addEventListener?.('change', check)
     return () => { clearTimeout(t); mq.removeEventListener?.('change', check) }
-  }, [])
+  }, [query])
   return on
 }
 
@@ -69,7 +76,9 @@ const dollars = (n) => `$${n.toFixed(2)}`
  */
 export default function Welcome({ onLookAround, onParent, onKid, wiped = null, childPhone = false }) {
   const strip = useStrip()
+  const shots = useStrip(SHOTS_QUERY)
   return (
+    <>
     <div className="shell door px-5 py-5 min-h-screen flex flex-col">
       {wiped && (
         <p role="status" data-testid="device-wiped" className="text-sm text-center mb-4 rounded-xl px-3 py-2"
@@ -81,11 +90,13 @@ export default function Welcome({ onLookAround, onParent, onKid, wiped = null, c
       )}
       <div className="door-grid">
       <div className="door-head text-center mb-3 anim-slide-up">
-        <div className="flex items-center justify-center gap-2.5">
+        <div className="relative flex items-center justify-center gap-2.5">
           <Logo size={44} glow />
           <h1 className="font-display text-4xl font-extrabold leading-none tracking-tight">
             Rank<span style={{ color: '#FFC93D' }}>Up</span>
           </h1>
+          {/* A phone: the coin and the card left of the title, the badge right. */}
+          <HeroStage variant="flank" />
         </div>
         {/* Three words arriving one after another. It is the first motion
             anybody sees and it says the app is alive before a button is
@@ -99,6 +110,9 @@ export default function Welcome({ onLookAround, onParent, onKid, wiped = null, c
         </p>
       </div>
 
+      {/* A computer: the 3D in a band above the demo (gx.css). */}
+      <div className="door-stage">
+      <HeroStage variant="band" />
       <div className="door-demo">
         <LoopPreview compact />
         <ol className="door-steps" aria-label="How it works">
@@ -112,6 +126,7 @@ export default function Welcome({ onLookAround, onParent, onKid, wiped = null, c
             </li>
           ))}
         </ol>
+      </div>
       </div>
 
       <div className="door-ways">
@@ -213,5 +228,7 @@ export default function Welcome({ onLookAround, onParent, onKid, wiped = null, c
       </div>
       {strip && <Suspense fallback={null}><DoorStrip /></Suspense>}
     </div>
+    {shots && <Suspense fallback={null}><ProductShots /></Suspense>}
+    </>
   )
 }

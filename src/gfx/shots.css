@@ -1,0 +1,152 @@
+/*
+ * The real app under the front door, on a computer (src/gfx/ProductShots.jsx,
+ * 0.34.0). Fetched with it, never on a phone. The lean and the drift come
+ * from three numbers the component sets (--gx-mx, --gx-my: the mouse, -1 to
+ * 1; --gx-p: the scroll, -1 to 1); with motion off they stay 0 and the two
+ * pictures simply sit at their angle.
+ */
+.gx-shots {
+  --gx-mx: 0;
+  --gx-my: 0;
+  --gx-p: 0;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 24px 40px 96px;
+}
+.gx-shots-stage {
+  position: relative;
+  perspective: 1600px;
+  perspective-origin: 50% 40%;
+  height: clamp(460px, 44vw, 600px);
+}
+
+.gx-shots figure { margin: 0; position: absolute; transform-style: preserve-3d; }
+.gx-shots figcaption {
+  margin-top: 14px;
+  text-align: center;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink-muted, #9fb3d9);
+}
+
+/* The parent dashboard, in a browser window of glass. */
+.gx-browser {
+  left: 2%;
+  top: 6%;
+  width: 70%;
+  transform:
+    translateY(calc(var(--gx-p) * -14px))
+    rotateY(calc(13deg + var(--gx-mx) * 4deg))
+    rotateX(calc(5deg - var(--gx-my) * 3deg));
+  transform-origin: 70% 50%;
+}
+.gx-browser > img, .gx-browser-bar {
+  display: block;
+  width: 100%;
+}
+.gx-browser > img {
+  height: auto;
+  border-radius: 0 0 16px 16px;
+  border: 1px solid rgb(124 92 255 / 0.35);
+  border-top: 0;
+  box-shadow:
+    0 50px 90px -40px rgb(0 0 0 / 0.85),
+    0 0 80px -30px rgb(76 154 255 / 0.55);
+}
+.gx-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 16px 16px 0 0;
+  border: 1px solid rgb(124 92 255 / 0.35);
+  border-bottom: 0;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.04)), rgb(14 26 58 / 0.92);
+}
+.gx-browser-bar > span { width: 10px; height: 10px; border-radius: 99px; background: rgb(255 255 255 / 0.22); }
+.gx-browser-bar > b {
+  margin: 0 auto;
+  padding: 3px 14px;
+  border-radius: 99px;
+  font: 600 11px/1.4 var(--font-body), system-ui, sans-serif;
+  color: rgb(244 248 255 / 0.62);
+  background: rgb(255 255 255 / 0.07);
+}
+
+/* Noah's quests, in a phone in front of it. */
+.gx-phone {
+  right: 4%;
+  top: 0;
+  width: 23%;
+  min-width: 210px;
+  transform:
+    translateY(calc(var(--gx-p) * -46px))
+    translateZ(90px)
+    rotateY(calc(-16deg + var(--gx-mx) * 5deg))
+    rotateX(calc(4deg - var(--gx-my) * 3deg));
+}
+.gx-phone-body {
+  position: relative;
+  padding: 9px;
+  border-radius: 40px;
+  background: linear-gradient(150deg, #39406b, #11152e 45%, #2a2f55);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.16),
+    0 60px 90px -40px rgb(0 0 0 / 0.9),
+    0 0 70px -24px rgb(124 92 255 / 0.7);
+}
+.gx-phone-body > img { display: block; width: 100%; height: auto; border-radius: 32px; }
+.gx-phone-notch {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 30%;
+  height: 16px;
+  margin-left: -15%;
+  border-radius: 99px;
+  background: #0b0e22;
+  z-index: 1;
+}
+/* A sheen across each screen's glass. */
+.gx-browser::after, .gx-phone-body::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0) 34%, rgb(255 255 255 / 0) 70%, rgb(255 255 255 / 0.05) 100%);
+}
+.gx-browser::after { bottom: 34px; border-radius: 16px; }
+
+/* The door's badge, floating between the two. */
+.gx-shots-badge {
+  position: absolute;
+  left: 66%;
+  bottom: 4%;
+  width: 92px;
+  height: 92px;
+  transform: translateY(calc(var(--gx-p) * -70px)) translateZ(140px);
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.45));
+}
+
+/* Rising into place once, as they come into view. */
+.gx-shots[data-motion='on'] figure,
+.gx-shots[data-motion='on'] .gx-shots-badge {
+  opacity: 0;
+  translate: 0 48px;
+  transition: opacity 900ms cubic-bezier(0.2, 0.8, 0.2, 1), translate 1100ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.gx-shots[data-motion='on'] .gx-phone { transition-delay: 140ms; }
+.gx-shots[data-motion='on'] .gx-shots-badge { transition-delay: 280ms; animation: gx-float 8s ease-in-out infinite; }
+.gx-shots[data-motion='on'][data-in] figure,
+.gx-shots[data-motion='on'][data-in] .gx-shots-badge { opacity: 1; translate: 0 0; }
+@keyframes gx-float {
+  0%, 100% { rotate: 0deg; }
+  50% { rotate: 8deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gx-shots figure, .gx-shots .gx-shots-badge { transition: none !important; animation: none !important; opacity: 1 !important; translate: none !important; }
+}
