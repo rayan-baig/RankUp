@@ -1,0 +1,23 @@
+/*
+ * The Blueprint's charts (Charts.jsx, 0.34.0): each bar grows in once as the
+ * chart opens, from its baseline, one day after another. Stylesheet only;
+ * the reduce-motion rule in index.css stops it.
+ */
+.gx-chart-v rect:not([fill='transparent']) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: gx-chart-up 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gx-chart-h rect {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: gx-chart-across 800ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.gx-chart-v g:nth-of-type(2) rect, .gx-chart-h g:nth-of-type(2) rect { animation-delay: 50ms; }
+.gx-chart-v g:nth-of-type(3) rect, .gx-chart-h g:nth-of-type(3) rect { animation-delay: 100ms; }
+.gx-chart-v g:nth-of-type(4) rect, .gx-chart-h g:nth-of-type(4) rect { animation-delay: 150ms; }
+.gx-chart-v g:nth-of-type(5) rect, .gx-chart-h g:nth-of-type(5) rect { animation-delay: 200ms; }
+.gx-chart-v g:nth-of-type(6) rect, .gx-chart-h g:nth-of-type(6) rect { animation-delay: 250ms; }
+.gx-chart-v g:nth-of-type(7) rect, .gx-chart-h g:nth-of-type(7) rect { animation-delay: 300ms; }
+@keyframes gx-chart-up { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes gx-chart-across { from { transform: scaleX(0); } to { transform: scaleX(1); } }

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { chartTokens } from './palette.js'
+// The bars grow in once as a chart opens (0.34.0).
+import './charts.css'
 
 /* Hand-rolled SVG charts. No chart library — three chart shapes is not worth a
  * dependency, and this keeps the app small enough to load fast on a phone. */
@@ -105,7 +107,7 @@ export function DailyBars({ title, subtitle, mode, data, unit = '' }) {
         <EmptyPlot mode={mode} message="Nothing recorded in the last 7 days." />
       ) : (
       <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={title}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full gx-chart-v" role="img" aria-label={title}>
           <line x1="0" y1={H - padB} x2={W} y2={H - padB} stroke={t.grid} strokeWidth="1" />
           {data.map((d, i) => {
             const h = ((H - padB - padT) * d.value) / max
@@ -190,7 +192,7 @@ export function StackedBars({ title, subtitle, mode, data, series }) {
         <EmptyPlot mode={mode} message="No submissions in the last 7 days." />
       ) : (
       <div className="relative">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={title}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full gx-chart-v" role="img" aria-label={title}>
           <line x1="0" y1={H - padB} x2={W} y2={H - padB} stroke={t.grid} strokeWidth="1" />
           {data.map((d, i) => {
             const x = i * slot + (slot - barW) / 2
@@ -259,7 +261,7 @@ export function HorizontalBars({ title, subtitle, mode, data, unit = '', seriesI
       table={{ columns: ['Item', title], rows: data.map((d) => [d.label, `${d.value}${unit}`]) }}
     >
       {empty ? <EmptyPlot mode={mode} message="Nothing to show yet." /> : (
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={title} style={{ maxHeight: H * 1.4 }}>
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full gx-chart-h" role="img" aria-label={title} style={{ maxHeight: H * 1.4 }}>
         {data.map((d, i) => {
           const w = ((W - labelW - 34) * d.value) / max
           const y = i * rowH + 4

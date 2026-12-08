@@ -1,4 +1,4 @@
-import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useApp, useElite, pendingSubmissions } from '../../state/AppContext.jsx'
 import { levelFromXp, formatXp } from '../../lib/xp.js'
 import { lastSevenDays, relativeTime } from '../../lib/dates.js'
@@ -34,12 +34,21 @@ import { describeEvent } from '../../lib/eventWords.js'
 import { useMedia, useRootFlag } from '../../lib/useMedia.js'
 // The desktop layouts (two columns here), fetched with this screen.
 import '../../styles/desk.css'
+// Its numbers count up and its bars fill once; its cards have depth (0.34.0).
+import CountIn from '../../gfx/CountIn.jsx'
+import '../../gfx/dash.css'
+
+/* The first time the dashboard opens in a visit, its bars fill and its tiles
+   settle in (dash.css); after that it simply shows. */
+let dashSeen = false
 
 /** The shorter column under this share of the longer, as drawn: one column on a computer too. */
 export const ONE_COLUMN_BELOW = 0.72
 
 export default function ParentDashboard() {
   const { state, dispatch } = useApp()
+  const [firstVisit] = useState(() => !dashSeen)
+  useEffect(() => { dashSeen = true }, [])
   const deals = useDeals()
   const elite = useElite()
   // Two columns from 1100px (styles/desk.css): some cards move across.
@@ -91,10 +100,10 @@ export default function ParentDashboard() {
   }
 
   const stats = (
-    <div className="flex gap-2 mb-3">
-      <Stat icon="📥" value={pending.length} label="To review" tone={pending.length ? 'var(--warn)' : undefined} />
-      <Stat icon="👧" value={state.kids.length} label="Kid profiles" />
-      <Stat icon="⭐" value={formatXp(totalWeekXp)} label="XP this week" />
+    <div className="flex gap-2 mb-3 gx-tiles">
+      <Stat icon="📥" value={<CountIn id="review" value={pending.length} />} label="To review" tone={pending.length ? 'var(--warn)' : undefined} />
+      <Stat icon="👧" value={<CountIn id="kids" value={state.kids.length} />} label="Kid profiles" />
+      <Stat icon="⭐" value={<CountIn id="week-xp" value={totalWeekXp} format={formatXp} />} label="XP this week" />
     </div>
   )
 
@@ -263,7 +272,7 @@ export default function ParentDashboard() {
    * and "How RankUp works". Each is drawn in one place only.
    */
   return (
-    <Screen className={`dash-wide${desk && !twoCols ? ' dash-one' : ''}`}>
+    <Screen className={`dash-wide gx-dash${firstVisit ? ' gx-dash-in' : ''}${desk && !twoCols ? ' dash-one' : ''}`}>
       <TrialBanner />
       {stopped && (
         <Banner className="mb-3" tone={stopped.tone} icon={stopped.icon} title={stopped.title}>

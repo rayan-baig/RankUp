@@ -26,6 +26,9 @@ import { lazyLoad } from '../../lib/lazy.js'
 import { CATEGORY_MAP } from '../../data/questTemplates.js'
 import ModeBadge, { useLeaderboardMe } from '../../components/ModeBadge.jsx'
 import ArenaMoment from '../../components/ArenaMoment.jsx'
+// The reward moments' 3D (0.34.0), and fetching it ahead while the phone is idle.
+import RewardBurst from '../../gfx/RewardBurst.jsx'
+import { warmScene } from '../../gfx/gate.js'
 // A child's screens sit in a frame on a computer (styles/desk.css).
 import '../../styles/desk.css'
 
@@ -53,6 +56,10 @@ export default function KidHome() {
   const [held, setHeld] = useState(0)
   const landing = useRef(0)
   useEffect(() => () => clearTimeout(landing.current), [])
+  // The 3D coins have taken over from the flat ones (0.34.0).
+  const [coins3d, setCoins3d] = useState(null)
+  // The 3D, fetched ahead where it would run, so a moment never waits for it.
+  useEffect(() => warmScene(still), [still])
   // This week's goal reached and its moment not yet shown on this phone.
   const goalKey = kid ? weeklyGoalMomentKey(state, kid.id) : null
   const goalMoment = Boolean(kid && weeklyGoalProgress(state, kid.id).met && !state.seen?.[goalKey])
@@ -211,6 +218,8 @@ export default function KidHome() {
           onSeen={() => dispatch({ type: 'SEE_MOMENT', key: goalKey })} />
       )}
       {confetti && <GoalConfetti onDone={endConfetti} />}
+      {/* The goal's glass badge settling into its ring (0.34.0): only with the confetti. */}
+      {confetti && <RewardBurst kind="goal" anchor='[data-testid="goal-ring"]' color={theme.colors.accent} still={still} />}
 
       {/* The header card: who you are and how far along you are. */}
       <Card className="mb-3 fx-hero">
@@ -331,7 +340,18 @@ export default function KidHome() {
       )}
       {/* Just claimed: the world's coins burst out, then it goes by itself. */}
       {claimed && <ClaimMoment coins={claimed.coins} currency={theme.currency} onDone={endClaim} still={still} />}
-      {flight && <CoinFlight key={flight.key} from={flight.from} to={flight.to} icon={theme.currency.icon} />}
+      {/* While the same coins fly in 3D the flat ones stay, unseen (gx-burst.css). */}
+      {flight && (
+        <span className="gx-coins" data-gx={coins3d === flight.key ? '' : undefined}>
+          <CoinFlight key={flight.key} from={flight.from} to={flight.to} icon={theme.currency.icon} />
+        </span>
+      )}
+      {/* The same coins in gold, with the world's icon on them (0.34.0). Too
+          late to keep step with the flat ones, and it is not shown at all. */}
+      {flight && !still && (
+        <RewardBurst key={flight.key} kind="coins" from={flight.from} to={flight.to} icon={theme.currency.icon}
+          still={still} wait={250} onStart={() => setCoins3d(flight.key)} />
+      )}
 
       {/* Three small cards, as in the design. Just under the bonus since
           0.30.0, so the coins claimed land in a tile that is in view. */}

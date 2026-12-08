@@ -49,7 +49,8 @@ export const MISSING = [
 /* Functions they lack that the app may use only behind a check. */
 const GUARDED = [
   ['crypto.randomUUID', /randomUUID/, ['src/lib/id.js']],
-  ['requestIdleCallback', /requestIdleCallback/, ['src/lib/offline.js']],
+  // gate.js (0.34.0): fetching the 3D ahead while the phone is idle.
+  ['requestIdleCallback', /requestIdleCallback/, ['src/lib/offline.js', 'src/gfx/gate.js']],
   // pilotRankUp.js: forgetting a family's Pilot chat in every tab, behind typeof BroadcastChannel.
   ['BroadcastChannel', /new BroadcastChannel/, ['src/lib/sync/localAdapter.js', 'src/pilot/pilotRankUp.js']],
 ]

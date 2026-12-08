@@ -185,7 +185,10 @@ for (const [name, re] of [
   ['Object.groupBy', /\b(Object|Map)\.groupBy\(/],
   ['AbortSignal.timeout', /\bAbortSignal\.(timeout|any)\(/],
 ]) {
-  const hits = shipped.filter((t) => re.test(t.text)).map((t) => t.f)
+  // three.js's Ray has a method of its own named at (this.at(t, target),
+  // a point along the ray, 0.34.0's 3D): not the array one.
+  const text = (t) => (name === 'Array.prototype.at' ? t.text.replace(/\bthis\.at\(/g, 'this.pointAt(') : t.text)
+  const hits = shipped.filter((t) => re.test(text(t))).map((t) => t.f)
   ok(`no ${name}`, hits.length === 0, hits.join(', '))
 }
 const randomUuid = shipped.filter((t) => /randomUUID\(\)/.test(t.text) && !/crypto\.randomUUID\)return crypto\.randomUUID\(\)|&&crypto\.randomUUID\)return crypto\.randomUUID\(\)/.test(t.text))

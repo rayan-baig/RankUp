@@ -72,6 +72,7 @@ const SUITES = {
     { file: 'fixes32.mjs' },
     { file: 'fixes33.mjs' },
     { file: 'fixes34.mjs' },
+    { file: 'graphics.mjs' },
   ],
   // The app in a real browser, against the dev server on :5173 and the mock
   // API on :54321 (supabase/test/up.sh starts both).
@@ -139,6 +140,7 @@ const SUITES = {
     { file: 'fixes32ui.mjs', weight: 120 },
     { file: 'fixes33ui.mjs', weight: 110 },
     { file: 'fixes34ui.mjs', weight: 150 },
+    { file: 'graphicsui.mjs', weight: 60 },
   ],
   // Two or more browsers against the mock API and a real Postgres.
   sync: [
@@ -197,6 +199,7 @@ const SUITES = {
   // A production build: no secrets in it, the policy, the framed games.
   built: [
     { file: 'bundle.mjs' },
+    { file: 'gxbuilt.mjs' },
     { file: 'builtgames.mjs' },
   ],
   // By hand, before and after a change to drawing or animation. Not in CI: the

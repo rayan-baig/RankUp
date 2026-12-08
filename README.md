@@ -84,6 +84,7 @@ src/
   state/           the single store: what the app knows and how it changes
   components/      reusable pieces (buttons, cards, avatar, charts)
   screens/         one file per screen, split into kid/ and parent/
+  gfx/             the 3D coin, badge and reward moments, and their still pictures' code
 api/               the server functions: payments, push, the scheduled jobs, health
 functions/         how Cloudflare Pages serves api/ (Vercel serves it directly)
 supabase/          the database, one .sql file per feature, run in the order in docs/LAUNCH.md
@@ -96,6 +97,13 @@ The single most useful thing to know: **every change goes through the reducer in
 `src/state/reducer.js`**, is saved on the phone (`src/lib/storage.js`), and, with a
 backend, reaches the server through the outbox in `src/lib/sync/`
 ([docs/SYNC.md](docs/SYNC.md)).
+
+**The 3D** (the front door's coin and badge, the reward moments) is drawn with
+three.js 0.187.0 (MIT licence, © three.js authors, from npm and served from RankUp's
+own address like everything else). It is a separate file fetched only where it runs,
+and never on a phone that asks for less motion or to save data
+(`src/gfx/gate.js`). The still pictures in `public/gx/` are renders of the same 3D,
+made with `node scripts/gx-capture.mjs` against the dev server.
 
 ---
 

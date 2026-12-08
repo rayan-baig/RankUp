@@ -1,0 +1,23 @@
+/*
+ * The reward moments' 3D (src/gfx/RewardBurst.jsx, 0.34.0): one canvas over
+ * the whole window for at most 1.5 s, taking no taps.
+ */
+.gx-burst {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  pointer-events: none;
+  touch-action: pan-y;
+  z-index: 71;
+}
+/* The level-up's: behind its card (z-index 1), over the confetti. */
+.gx-burst-level { z-index: 0; }
+
+/* While the 3D coins fly, the flat ones step aside (they are still there,
+   and come back if the 3D cannot run). */
+.gx-coins { display: contents; }
+.gx-coins[data-gx] .coin-flight > span { visibility: hidden; }
+/* The level-up's flat stars likewise, for the 3D sparkles. */
+[data-gx3d] .levelup-stars { visibility: hidden; }

@@ -11,6 +11,8 @@ import { chime } from '../lib/chime.js'
 import { LEVEL_UP_MS, NEW_WORLD_MS, LEVEL_UP_GRACE_MS, STREAK_MS } from '../lib/moments.js'
 // The level-up's confetti and burst (0.32.0), fetched with this file.
 import '../styles/levelup.css'
+// Its 3D (0.34.0): gold coins, sparkles and a ring of light, over the confetti.
+import RewardBurst from '../gfx/RewardBurst.jsx'
 
 /**
  * Closes a moment after `ms`, or on the first tap anywhere.
@@ -96,6 +98,8 @@ function Confetti() {
 export default function LevelUpOverlay({ levelUp, streak = null, kid, theme, onClose, away = false }) {
   const { state } = useApp()
   const card = useRef(null)
+  const avatarBox = useRef(null)
+  const [gx, setGx] = useState(false)
   const deviceStill = useStillness()
   const still = deviceStill || Boolean(state?.settings?.reduceMotion)
   const wide = useMedia('(min-width: 1024px)')
@@ -122,12 +126,18 @@ export default function LevelUpOverlay({ levelUp, streak = null, kid, theme, onC
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center px-6 pointer-events-none"
-         role="status" aria-live="polite" data-testid="level-up" data-pilot-modal="" data-still={still ? '' : undefined}>
+         role="status" aria-live="polite" data-testid="level-up" data-pilot-modal="" data-still={still ? '' : undefined} data-gx3d={gx ? '' : undefined}>
       <div className="absolute inset-0" style={{ background: `${theme.colors.bg}f2`, backdropFilter: 'blur(3px)' }} />
       {!still && <Confetti />}
+      {/* 1.5 s of gold and glass out of the avatar, behind the card (0.34.0).
+          Nothing under reduce motion, or where the 3D does not run. */}
+      {!still && (
+        <RewardBurst kind="level" anchor={avatarBox} color={theme.colors.accent} still={still}
+          onStart={() => setGx(true)} onEnd={() => setGx(false)} />
+      )}
       <div ref={card} className={`levelup-card relative text-center pointer-events-auto cursor-pointer${still ? '' : ' anim-pop fx-burst'}`}
            onClick={(e) => { if (!e.target.closest('button')) tap() }}>
-        <div className="relative inline-block mb-2">
+        <div ref={avatarBox} className="relative inline-block mb-2">
           {!still && <span className="levelup-rays" aria-hidden="true" />}
           {!still && (
             <span className="levelup-stars" aria-hidden="true">
